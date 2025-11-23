@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Energy Usage Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <div class="card">
+    <h1 class="heading">
+      OPTIMAL ENERGY<br>
+      <span class="subheading">usage recommender</span>
+    </h1>
+
+    <label class="form-group">Fan: <br><input id="fan" type="number" /></label>
+    <label class="form-group">Refrigerator: <br><input id="refrigerator" type="number" /></label>
+    <label class="form-group">Air Conditioner: <br><input id="air_conditioner" type="number" /></label>
+    <label class="form-group">Television: <br><input id="television" type="number" /></label>
+    <label class="form-group">Monitor: <br><input id="monitor" type="number" /></label>
+    <label class="form-group">Motor Pump: <br><input id="motor_pump" type="number" /></label>
+    <label class="form-group">Monthly Hours: <br><input id="monthly_hours" type="number" /></label>
+
+    <button onclick="predict()">🔍 Predict</button>
+    <!-- <button id="accuracyButton">📊 Model Accuracy</button> -->
+
+    <h2 id="result"></h2>
+    <div id="suggestions"></div>
+
+    <canvas id="energyUsageChart" width="600" height="400"></canvas>
+    
+  </div>
+
+  <script>
+    async function predict() {
+      const fields = ['fan', 'refrigerator', 'air_conditioner', 'television', 'monitor', 'motor_pump', 'monthly_hours'];
+      const data = {};
+      for (const field of fields) {
+        data[field] = document.getElementById(field).value;
+      }
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        const output = document.getElementById('result');
+        const suggestionsContainer = document.getElementById('suggestions');
+
+        function convertToAMPM(hour) {
+          const h = parseInt(hour);
+          const suffix = h >= 12 ? 'PM' : 'AM';
+          const hour12 = ((h + 11) % 12 + 1); // Converts 0–23 to 12-hour format
+          return `${hour12}:00 ${suffix}`;
+        }
+
+
+        if (response.ok) {
+          output.innerHTML = `
+            🔍 <strong>Best Time to Use Energy:</strong> ${convertToAMPM(result.optimal_hour)} <bt><br>
+
+            📈 <strong>Model Accuracy:</strong> ${result.accuracy}% <br>
+          `;
+
+          suggestionsContainer.innerHTML = '<h3>Energy-Saving Tips:</h3>';
+          result.suggestions.forEach(suggestion => {
+            const suggestionElement = document.createElement('div');
+            suggestionElement.classList.add('suggestion');
+            suggestionElement.textContent = suggestion;
+            suggestionsContainer.appendChild(suggestionElement);
+          });
+
+          updateChart(result.usage_data);
+        } else {
+          output.innerHTML = `<span style="color: red;">Error: ${result.error}</span>`;
+          suggestionsContainer.innerHTML = '';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        output.innerHTML = `<span style="color: red;">An error occurred. Please try again.</span>`;
+        document.getElementById('suggestions').innerHTML = '';
+      }
+    }
+
+    function updateChart(usageData) {
+  const canvas = document.getElementById('energyUsageChart');
+  const ctx = canvas.getContext('2d');
+
+  if (window.usageChart) {
+    window.usageChart.destroy();
+  }
+
+  window.usageChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Fan', 'Refrigerator', 'AC', 'Television', 'Monitor', 'Motor Pump'],
+      datasets: [{
+        label: 'Usage (W)',
+        data: usageData,
+        backgroundColor: 'rgba(110, 145, 120, 0.5)',
+        borderColor: '#7aa17c',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: '#2e352e' },
+          ticks: { color: '#dce3d5' }
+        },
+        x: {
+          grid: { color: '#2e352e' },
+          ticks: { color: '#dce3d5' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#dce3d5' } }
+      }
+    }
+  });
+
+  canvas.style.opacity = 1;
+}
+
+
+    async function showAccuracyChart() {
+      try {
+        const response = await fetch('/model_accuracy');
+        const data = await response.json();
+
+        if (data.actual.length && data.predicted.length) {
+          const chartCanvas = document.getElementById('accuracyChart');
+          setTimeout(() => {
+              chartCanvas.classList.add('visible');
+          }, 50);
+
+          const ctx = chartCanvas.getContext('2d');
+
+          if (window.accuracyChart) {
+            window.accuracyChart.destroy();
+          }
+
+          window.accuracyChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: data.actual.map((_, i) => `#${i + 1}`),
+              datasets: [
+                {
+                  label: 'Actual Bill',
+                  data: data.actual,
+                  borderColor: '#cf6a6a',
+                  backgroundColor: 'rgba(207, 106, 106, 0.2)',
+                  tension: 0.4,
+                  fill: true
+                },
+                {
+                  label: 'Predicted Bill',
+                  data: data.predicted,
+                  borderColor: '#6a96cf',
+                  backgroundColor: 'rgba(106, 150, 207, 0.2)',
+                  tension: 0.4,
+                  fill: true
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              animation: {
+                duration: 2000,
+                easing: 'easeInOutQuart'
+              },
+              plugins: {
+                legend: { labels: { color: '#e3d6b5' } },
+                title: {
+                  display: true,
+                  text: 'Model Accuracy - Actual vs Predicted Bill',
+                  color: '#e3d6b5'
+                },
+                tooltip: {
+                  backgroundColor: '#2c2c2c',
+                  borderColor: '#aaa',
+                  borderWidth: 1,
+                  cornerRadius: 4
+                }
+              },
+              scales: {
+                y: {
+                  title: { display: true, text: 'Electricity Bill (₹)', color: '#e3d6b5' },
+                  ticks: { color: '#e3d6b5' },
+                  grid: { color: '#2e2e2e' }
+                },
+                x: {
+                  title: { display: true, text: 'Sample Index', color: '#e3d6b5' },
+                  ticks: { color: '#e3d6b5' },
+                  grid: { color: '#2e2e2e' }
+                }
+              }
+            }
+
+          });
+        }
+      } catch (error) {
+        console.error('Error loading accuracy chart:', error);
+      }
+    }
+
+    document.getElementById('accuracyButton').addEventListener('click', showAccuracyChart);
+  </script>
+</body>
+</html>

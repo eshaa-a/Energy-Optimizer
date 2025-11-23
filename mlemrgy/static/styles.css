@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=EB+Garamond:wght@500;600&display=swap');
+
+/* GLOBAL */
+body {
+  margin: 0;
+  padding: 0;
+  background: #0b0b0c;
+  font-family: "Inter", sans-serif;
+  color: #e6e6e6;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1rem;
+}
+
+/* MAIN CARD */
+.card {
+  width: 100%;
+  max-width: 760px;
+  background: #101011;
+  border: 1px solid #1a1a1c;
+  padding: 3.2rem 3rem;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+/* HEADINGS */
+.heading {
+  font-family: "EB Garamond", serif;
+  font-size: 2.8rem;
+  letter-spacing: 0.25rem;
+  color: #fafafa;
+  margin-bottom: 0.4rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.subheading {
+  font-size: 20px;
+  letter-spacing: 0.35rem;
+  color: #9c9c9c;
+  display: block;
+  margin-top: -0.3rem;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* FORM LABELS */
+label {
+  display: block;
+  margin: 1.4rem auto 0.35rem;
+  max-width: 430px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #d4d4d4;
+  
+}
+
+/* INPUTS */
+input {
+  width: 100%;
+  max-width: 430px;
+  padding: 0.85rem 1rem;
+  background: #151516;
+  border: 1px solid #232326;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.25s ease;
+}
+
+input:hover {
+  border-color: #3a3a3d;
+}
+.form-group {
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem auto;
+  display: flex;
+  flex-direction: column;
+  
+}
+
+.form-group label {
+  font-size: 180px;
+  margin-bottom: 0.4rem;
+  color: #dce3d5;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #393937;
+  border: 1px solid #5a5447;
+  color: #e2e9dd;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+
+input:focus {
+  border-color: #686868;
+  outline: none;
+  background: #1a1a1c;
+}
+
+/* BUTTON */
+button {
+  display: block;
+  margin: 2rem auto 0 auto;
+  background: #ffffff;
+  color: #0b0b0b;
+  padding: 0.9rem 2.1rem;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+button:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+/* RESULT */
+#result {
+  margin-top: 2.6rem;
+  font-size: 1.35rem;
+  color: #ffffff;
+  text-align: center;
+  font-family: "EB Garamond", serif;
+}
+
+/* SUGGESTIONS SECTION */
+#suggestions h3 {
+  margin-top: 2.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #eaeaea;
+  text-align: left;
+}
+
+.suggestion {
+  margin: 0.8rem 0;
+  padding: 1rem 1.2rem;
+  background: #131314;
+  border: 1px solid #1f1f21;
+  border-radius: 10px;
+  font-size: 0.98rem;
+  color: #dcdcdc;
+  line-height: 1.55;
+}
+
+/* CHART */
+canvas {
+  margin-top: 3.2rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: #111114;
+  border: 1px solid #1d1d1f;
+  transition: opacity .8s;
+  opacity: 0;
+}
+canvas.visible {
+  opacity: 1;
+}
